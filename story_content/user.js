@@ -92,43 +92,23 @@ if (!window.timer5IsRunning && timeRemaining5 > 0) {
 
 window.Script3 = function()
 {
-  var player = GetPlayer();
-var timeRemaining5 = player.GetVar("Time5Remaining");
-var timerStarted5 = player.GetVar("Timer5Started");
+  var currentDate = new Date();
+var formattedDate = currentDate.toLocaleDateString('en-US');
+var options = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+var formattedTime = currentDate.toLocaleTimeString('en-US', options);
+var dateTime = formattedDate + ' at ' + formattedTime;
 
-// Start only once
-if (!window.timer5IsRunning && timeRemaining5 > 0) {
-    window.timer5IsRunning = true;
-    player.SetVar("Timer5Started", true);
+var player = GetPlayer();
+var currentSimBegin1 = player.GetVar("SimBegin1");
+var updatedSimBegin1 = (currentSimBegin1 ? currentSimBegin1 + ' | ' : '') + dateTime;
+player.SetVar("SimBegin1", updatedSimBegin1);
 
-    function updateCountdown5() {
-        var isBaseLayerVisible = player.GetVar("IsBaseLayerVisible");
-
-        if (timeRemaining5 >= 0 && window.timer5IsRunning) {
-            if (isBaseLayerVisible) {
-                var minutes = Math.floor(timeRemaining5 / 60);
-                var seconds = timeRemaining5 % 60;
-                var formatted = String(minutes).padStart(2, '0') + ":" + String(seconds).padStart(2, '0');
-
-                player.SetVar("Timer5Text", formatted);
-                player.SetVar("Time5Remaining", timeRemaining5);
-
-                timeRemaining5--;
-            }
-
-            setTimeout(updateCountdown5, 1000);
-        } else if (timeRemaining5 < 0) {
-            player.SetVar("Timer5Text", "00:00");
-            window.timer5IsRunning = false;
-
-            // Optional: trigger something on timeout
-            // player.SetVar("Time5Up", true);
-        }
-    }
-
-    updateCountdown5();
-}
-
+window.parent.postMessage(JSON.stringify({
+  event: 'simbox_video',
+  action: 'start',
+  label: 'Penetrating Trauma',
+  timestamp: dateTime
+}), '*');
 }
 
 window.Script4 = function()
@@ -174,6 +154,27 @@ if (!window.timer5IsRunning && timeRemaining5 > 0) {
 
 window.Script5 = function()
 {
+  var currentDate = new Date();
+var formattedDate = currentDate.toLocaleDateString('en-US');
+var options = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+var formattedTime = currentDate.toLocaleTimeString('en-US', options);
+var dateTime = formattedDate + ' at ' + formattedTime;
+
+var player = GetPlayer();
+var currentSimMid1 = player.GetVar("SimMid1");
+var updatedSimMid1 = (currentSimMid1 ? currentSimMid1 + ' | ' : '') + dateTime;
+player.SetVar("SimMid1", updatedSimMid1);
+
+window.parent.postMessage(JSON.stringify({
+  event: 'simbox_video',
+  action: 'progress_50',
+  label: 'Penetrating Trauma',
+  timestamp: dateTime
+}), '*');
+}
+
+window.Script6 = function()
+{
   var player = GetPlayer();
 var timeRemaining5 = player.GetVar("Time5Remaining");
 var timerStarted5 = player.GetVar("Timer5Started");
@@ -213,7 +214,69 @@ if (!window.timer5IsRunning && timeRemaining5 > 0) {
 
 }
 
-window.Script6 = function()
+window.Script7 = function()
+{
+  var player = GetPlayer();
+var timeRemaining5 = player.GetVar("Time5Remaining");
+var timerStarted5 = player.GetVar("Timer5Started");
+
+// Start only once
+if (!window.timer5IsRunning && timeRemaining5 > 0) {
+    window.timer5IsRunning = true;
+    player.SetVar("Timer5Started", true);
+
+    function updateCountdown5() {
+        var isBaseLayerVisible = player.GetVar("IsBaseLayerVisible");
+
+        if (timeRemaining5 >= 0 && window.timer5IsRunning) {
+            if (isBaseLayerVisible) {
+                var minutes = Math.floor(timeRemaining5 / 60);
+                var seconds = timeRemaining5 % 60;
+                var formatted = String(minutes).padStart(2, '0') + ":" + String(seconds).padStart(2, '0');
+
+                player.SetVar("Timer5Text", formatted);
+                player.SetVar("Time5Remaining", timeRemaining5);
+
+                timeRemaining5--;
+            }
+
+            setTimeout(updateCountdown5, 1000);
+        } else if (timeRemaining5 < 0) {
+            player.SetVar("Timer5Text", "00:00");
+            window.timer5IsRunning = false;
+
+            // Optional: trigger something on timeout
+            // player.SetVar("Time5Up", true);
+        }
+    }
+
+    updateCountdown5();
+}
+
+}
+
+window.Script8 = function()
+{
+  var currentDate = new Date();
+var formattedDate = currentDate.toLocaleDateString('en-US');
+var options = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+var formattedTime = currentDate.toLocaleTimeString('en-US', options);
+var dateTime = formattedDate + ' at ' + formattedTime;
+
+var player = GetPlayer();
+var currentSimEnd1 = player.GetVar("SimEnd1");
+var updatedSimEnd1 = (currentSimEnd1 ? currentSimEnd1 + ' | ' : '') + dateTime;
+player.SetVar("SimEnd1", updatedSimEnd1);
+
+window.parent.postMessage(JSON.stringify({
+  event: 'simbox_video',
+  action: 'complete',
+  label: 'Penetrating Trauma',
+  timestamp: dateTime
+}), '*');
+}
+
+window.Script9 = function()
 {
   var player = GetPlayer();
 var timeRemaining = player.GetVar("TimeRemaining");
