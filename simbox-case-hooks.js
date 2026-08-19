@@ -1,24 +1,30 @@
-/* Penetrating Trauma slide hooks — load AFTER simbox-tracking.js.
-   Does not edit Storyline-generated files.
+/* SimBox slide hooks — load AFTER simbox-tracking.js.
+   Does not edit Storyline-generated timer scripts.
 
-   Published package: the visible countdown on Case Preparation is Script1
-   (countdownText, currently 60 seconds in user.js). The next content slide
-   is Triage and Vitals. Step 4 is the completion slide requested.
-
-   Start: slide id 5W2RpqpDfbE (Triage and Vitals)
-   Complete: slide id 5aNIF0c6vDb (Step 4)
+   Configure start/complete slides in window.SIMBOX_TRACKING_CONFIG:
+     startSlideIds, completeSlideIds,
+     startSlideTitles, completeSlideTitles
 */
 (function () {
   "use strict";
 
-  var START_IDS = ["5W2RpqpDfbE"];
-  var COMPLETE_IDS = ["5aNIF0c6vDb"];
-  var START_TITLES = ["triage and vitals"];
-  var COMPLETE_TITLES = ["step 4"];
+  function cfg() {
+    var c = window.SIMBOX_TRACKING_CONFIG || {};
+    return {
+      debug: c.debug === true,
+      startIds: [].concat(c.startSlideIds || []),
+      completeIds: [].concat(c.completeSlideIds || []),
+      startTitles: [].concat(c.startSlideTitles || []).map(lower),
+      completeTitles: [].concat(c.completeSlideTitles || []).map(lower)
+    };
+  }
+
+  function lower(s) {
+    return String(s || "").toLowerCase();
+  }
 
   function debug() {
-    var c = window.SIMBOX_TRACKING_CONFIG || {};
-    if (!c.debug) return;
+    if (!cfg().debug) return;
     var args = Array.prototype.slice.call(arguments);
     args.unshift("[SimBoxCaseHooks]");
     if (console && console.log) console.log.apply(console, args);
@@ -26,16 +32,13 @@
 
   function matches(id, title, ids, titles) {
     var i;
-    if (id) {
-      for (i = 0; i < ids.length; i++) {
-        if (id.indexOf(ids[i]) !== -1) return true;
-      }
+    var nid = String(id || "");
+    var t = lower(title);
+    for (i = 0; i < ids.length; i++) {
+      if (ids[i] && nid.indexOf(ids[i]) !== -1) return true;
     }
-    if (title) {
-      var t = String(title).toLowerCase();
-      for (i = 0; i < titles.length; i++) {
-        if (t.indexOf(titles[i]) !== -1) return true;
-      }
+    for (i = 0; i < titles.length; i++) {
+      if (titles[i] && t.indexOf(titles[i]) !== -1) return true;
     }
     return false;
   }
@@ -57,10 +60,6 @@
         title = String(DS.pub.currentSlide.title || "");
       }
     } catch (e2) {}
-    try {
-      var heading = document.querySelector(".cs-slide-title, [data-acc-text], h1");
-      if (!title && heading && heading.textContent) title = heading.textContent;
-    } catch (e3) {}
     return { id: id, title: title };
   }
 
@@ -70,18 +69,20 @@
 
   function tick() {
     if (!window.SimBoxTracking) return;
+    var c = cfg();
+    if (!c.startIds.length && !c.startTitles.length) return;
     var slide = readSlide();
     var key = slide.id + "|" + slide.title;
     if (key !== lastKey && (slide.id || slide.title)) {
       debug("slide", slide);
       lastKey = key;
     }
-    if (!started && matches(slide.id, slide.title, START_IDS, START_TITLES)) {
+    if (!started && matches(slide.id, slide.title, c.startIds, c.startTitles)) {
       started = true;
       debug("start");
       window.SimBoxTracking.start();
     }
-    if (!completed && matches(slide.id, slide.title, COMPLETE_IDS, COMPLETE_TITLES)) {
+    if (!completed && matches(slide.id, slide.title, c.completeIds, c.completeTitles)) {
       completed = true;
       debug("complete");
       window.SimBoxTracking.complete();
